@@ -1,0 +1,21 @@
+# Secrets and local config
+.env
+
+# Raw datasets (download instructions live in the README)
+data/raw/*
+!data/raw/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Airflow / dbt local artifacts
+logs/
+target/
+dbt_packages/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
