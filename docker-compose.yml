@@ -16,6 +16,10 @@ services:
       - pgdata:/var/lib/postgresql/data
       # Scripts here run once, the first time the volume is created
       - ./sql/init:/docker-entrypoint-initdb.d:ro
+      # All project SQL, so we can run scripts with psql -f /sql/...
+      - ./sql:/sql:ro
+      # Raw source files (gitignored), readable by server-side COPY
+      - ./data/raw:/data/raw:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s

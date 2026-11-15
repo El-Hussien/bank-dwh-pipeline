@@ -6,14 +6,6 @@ and an optional local-LLM analyst layer.
 
 > Status: Phase 1 in progress (warehouse foundation).
 
-## Quick start
-
-```powershell
-Copy-Item .env.example .env      # then edit the password in .env
-docker compose up -d
-docker compose ps                # postgres should become "healthy"
-```
-
 ## Layers
 
 | Schema  | Purpose                                  |
