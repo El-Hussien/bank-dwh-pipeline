@@ -1,0 +1,7 @@
+# Keep line endings stable across Windows and the Linux containers
+* text=auto
+*.sql text eol=lf
+*.sh  text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md  text eol=lf
