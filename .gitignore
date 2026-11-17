@@ -19,3 +19,6 @@ dbt_packages/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# dbt local state
+.user.yml

@@ -1,0 +1,9 @@
+category_code,category,description
+POJISTNE,INSURANCE_PAYMENT,Insurance payment
+SLUZBY,STATEMENT_FEE,Payment for statement
+UROK,INTEREST_CREDITED,Interest credited
+SANKC. UROK,PENALTY_INTEREST,Sanction interest if negative balance
+SIPO,HOUSEHOLD_PAYMENT,Household payment
+DUCHOD,OLD_AGE_PENSION,Old-age pension
+UVER,LOAN_PAYMENT,Loan payment
+LEASING,LEASING_PAYMENT,Leasing payment

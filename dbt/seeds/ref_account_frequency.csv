@@ -1,0 +1,4 @@
+frequency_code,frequency,description
+POPLATEK MESICNE,MONTHLY,Statement issued monthly
+POPLATEK TYDNE,WEEKLY,Statement issued weekly
+POPLATEK PO OBRATU,AFTER_TRANSACTION,Statement issued after each transaction

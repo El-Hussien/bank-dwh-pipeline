@@ -1,0 +1,5 @@
+status_code,status,is_finished,is_problematic
+A,FINISHED_OK,true,false
+B,FINISHED_UNPAID,true,true
+C,RUNNING_OK,false,false
+D,RUNNING_IN_DEBT,false,true

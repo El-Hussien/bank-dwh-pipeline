@@ -1,0 +1,141 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar dimension, one row per day (1993-1999).
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dim_district
+    description: District demographics. Placeholders ('?') in the source are NULL here.
+    columns:
+      - name: district_id
+        data_tests: [unique, not_null]
+
+  - name: dim_client
+    description: Clients with birth date and gender decoded from the Czech birth number.
+    columns:
+      - name: client_id
+        data_tests: [unique, not_null]
+      - name: district_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_district')", field: district_id}
+      - name: gender
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['M', 'F']}
+      - name: birth_date
+        data_tests: [not_null]
+
+  - name: dim_account
+    description: Accounts with home district, statement frequency and owner.
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: district_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_district')", field: district_id}
+      - name: statement_frequency
+        data_tests: [not_null]
+      - name: opened_date
+        data_tests: [not_null]
+      - name: owner_client_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_client')", field: client_id}
+
+  - name: bridge_disposition
+    description: Client-to-account permissions (owner or disponent).
+    columns:
+      - name: disposition_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_account')", field: account_id}
+      - name: client_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_client')", field: client_id}
+      - name: disposition_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['OWNER', 'DISPONENT']}
+
+  - name: dim_card
+    description: Payment cards, linked to the account and client through a disposition.
+    columns:
+      - name: card_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_account')", field: account_id}
+      - name: issued_date
+        data_tests: [not_null]
+
+  - name: fct_transaction
+    description: >
+      One row per account transaction. Amount is always positive; signed_amount
+      carries the direction (credit positive, debit negative).
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_account')", field: account_id}
+      - name: transaction_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_date')", field: date_key}
+      - name: direction
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['CREDIT', 'DEBIT']}
+      - name: amount
+        data_tests: [not_null]
+      - name: balance_after
+        data_tests: [not_null]
+      - name: operation
+        data_tests: [not_null]
+      - name: category
+        data_tests: [not_null]
+
+  - name: fct_loan
+    description: One row per loan, with decoded status.
+    columns:
+      - name: loan_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_account')", field: account_id}
+      - name: loan_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_date')", field: date_key}
+      - name: loan_status
+        data_tests: [not_null]
+
+  - name: fct_standing_order
+    description: One row per standing payment order.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_account')", field: account_id}
+      - name: category
+        data_tests: [not_null]

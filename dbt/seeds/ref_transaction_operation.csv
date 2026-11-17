@@ -1,0 +1,6 @@
+operation_code,operation,description
+VYBER KARTOU,CARD_WITHDRAWAL,Credit card withdrawal
+VKLAD,CASH_DEPOSIT,Credit in cash
+PREVOD Z UCTU,INCOMING_TRANSFER,Collection from another bank
+VYBER,CASH_WITHDRAWAL,Withdrawal in cash
+PREVOD NA UCET,OUTGOING_TRANSFER,Remittance to another bank

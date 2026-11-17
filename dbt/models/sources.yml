@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: staging
+    description: Raw Berka tables exactly as loaded by sql/staging/02_load_berka.sql
+    schema: staging
+    tables:
+      - name: berka_account
+      - name: berka_card
+      - name: berka_client
+      - name: berka_disp
+      - name: berka_district
+      - name: berka_loan
+      - name: berka_order
+      - name: berka_trans

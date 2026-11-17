@@ -12,19 +12,31 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      # Named volume: data lives inside Docker's disk image (on D: after you moved it)
       - pgdata:/var/lib/postgresql/data
-      # Scripts here run once, the first time the volume is created
       - ./sql/init:/docker-entrypoint-initdb.d:ro
-      # All project SQL, so we can run scripts with psql -f /sql/...
       - ./sql:/sql:ro
-      # Raw source files (gitignored), readable by server-side COPY
       - ./data/raw:/data/raw:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # On-demand tool container: run with  docker compose run --rm dbt <command>
+  dbt:
+    build: ./dbt
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DBT_HOST: postgres
+      DBT_USER: ${POSTGRES_USER}
+      DBT_PASSWORD: ${POSTGRES_PASSWORD}
+      DBT_DBNAME: ${POSTGRES_DB}
+      DBT_PROFILES_DIR: /dbt
+    volumes:
+      - ./dbt:/dbt
 
 volumes:
   pgdata:

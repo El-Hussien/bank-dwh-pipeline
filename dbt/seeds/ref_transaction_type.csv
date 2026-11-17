@@ -1,0 +1,4 @@
+type_code,direction,description
+PRIJEM,CREDIT,Credit
+VYDAJ,DEBIT,Withdrawal
+VYBER,DEBIT,Cash withdrawal
