@@ -14,6 +14,9 @@ models:
     core:
       +schema: core
       +materialized: table
+    mart:
+      +schema: mart
+      +materialized: table
 
 seeds:
   bank_dwh:

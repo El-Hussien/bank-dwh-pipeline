@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: mart_account_monthly
+    description: >
+      Account x month activity (only months with transactions). Order-independent
+      measures only; no closing balance because intra-day order is not reliable in the source.
+    columns:
+      - name: account_month_key
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_account')", field: account_id}
+      - name: month_start
+        data_tests: [not_null]
+      - name: region
+        data_tests: [not_null]
+      - name: n_transactions
+        data_tests: [not_null]
+
+  - name: mart_account_summary
+    description: Lifetime account 360 with district, owner, activity, cards and loans.
+    columns:
+      - name: account_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_account')", field: account_id}
+      - name: region
+        data_tests: [not_null]
+      - name: owner_gender
+        data_tests: [not_null]
+
+  - name: mart_loan_portfolio
+    description: One row per loan with borrower, region and cost of credit.
+    columns:
+      - name: loan_id
+        data_tests: [unique, not_null]
+      - name: region
+        data_tests: [not_null]
+      - name: owner_age_at_loan
+        data_tests: [not_null]
+      - name: interest_cost
+        data_tests: [not_null]
