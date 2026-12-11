@@ -3,10 +3,12 @@
 
 Runs the whole warehouse refresh in order, and stops at the first failure:
 
-1. **load_staging**: reload the raw Berka files into the `staging` schema (all-or-nothing).
-2. **reconcile_staging**: compare loaded row counts with the published Berka counts.
+1. **create_staging_tables**: (re)create the `staging` tables, so the pipeline also works on an
+   empty database.
+2. **load_staging**: reload the raw Berka files into the `staging` schema (all-or-nothing).
+3. **reconcile_staging**: compare loaded row counts with the published Berka counts.
    Any mismatch fails the run *before* bad data can reach the models.
-3. **dbt_build**: seeds, `core` star schema, `mart` reporting tables and every data test.
+4. **dbt_build**: seeds, `core` star schema, `mart` reporting tables and every data test.
    A failing test fails the run; warnings are reported but do not.
 """
 from __future__ import annotations
@@ -47,6 +49,13 @@ with DAG(
     doc_md=__doc__,
 ) as dag:
 
+    create_staging_tables = SQLExecuteQueryOperator(
+        task_id="create_staging_tables",
+        conn_id=CONN_ID,
+        sql="staging/01_create_staging.sql",
+        autocommit=True,
+    )
+
     load_staging = SQLExecuteQueryOperator(
         task_id="load_staging",
         conn_id=CONN_ID,
@@ -80,4 +89,4 @@ with DAG(
         },
     )
 
-    load_staging >> reconcile_staging() >> dbt_build
+    create_staging_tables >> load_staging >> reconcile_staging() >> dbt_build

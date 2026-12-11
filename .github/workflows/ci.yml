@@ -1,0 +1,79 @@
+name: CI
+
+# Builds the whole warehouse on a throwaway database and runs every dbt test.
+# The real Berka files are not in the repository, so CI generates a synthetic dataset
+# with the same format and exactly the same row counts (see ci/generate_sample_data.py).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare .env from the template
+        run: cp .env.example .env
+
+      - name: Validate docker-compose.yml (all profiles)
+        run: docker compose --profile airflow --profile tools config --quiet
+
+      - name: Python syntax check (DAG and data generator)
+        run: python3 -m py_compile airflow/dags/bank_dwh_pipeline.py ci/generate_sample_data.py
+
+  warehouse:
+    name: Build warehouse and run all tests
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare .env from the template
+        run: cp .env.example .env
+
+      - name: Generate synthetic Berka-format data
+        run: python3 ci/generate_sample_data.py data/raw/berka
+
+      - name: Start PostgreSQL
+        run: docker compose up -d --wait postgres
+
+      - name: Create staging tables
+        run: >
+          docker compose exec -T postgres sh -c
+          'psql -U $POSTGRES_USER -d $POSTGRES_DB -v ON_ERROR_STOP=1 -f /sql/staging/01_create_staging.sql'
+
+      - name: Load staging
+        run: >
+          docker compose exec -T postgres sh -c
+          'psql -U $POSTGRES_USER -d $POSTGRES_DB -v ON_ERROR_STOP=1 -f /sql/staging/02_load_berka.sql'
+
+      - name: Reconcile row counts against the published Berka counts
+        shell: bash
+        run: |
+          docker compose exec -T postgres sh -c \
+            'psql -U $POSTGRES_USER -d $POSTGRES_DB -f /sql/staging/03_reconcile_staging.sql' | tee reconcile.txt
+          if grep -q MISMATCH reconcile.txt; then
+            echo "::error::Row-count reconciliation failed"
+            exit 1
+          fi
+
+      - name: Build the dbt image
+        run: docker compose build dbt
+
+      - name: dbt build (seeds, models, all data tests)
+        run: docker compose run --rm -T dbt build
+
+      - name: Show PostgreSQL logs on failure
+        if: failure()
+        run: docker compose logs --tail 80 postgres
